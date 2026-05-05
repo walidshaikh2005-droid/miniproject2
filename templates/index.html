@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Resume Analyzer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="page-container">
+        <header class="header">
+            <div class="header-content">
+                <h1 class="logo">Resume<span class="logo-accent">Analyzer</span></h1>
+                <p class="tagline">AI-powered skill matching for your career</p>
+            </div>
+        </header>
+
+        <main class="main-container">
+            <div class="card upload-card">
+                <div class="card-header">
+                    <h2>Upload Your Resume</h2>
+                    <p>Analyze your resume against your target job role</p>
+                </div>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">
+                                <span class="alert-icon">{% if category == 'error' %}⚠️{% else %}ℹ️{% endif %}</span>
+                                <span>{{ message }}</span>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form id="uploadForm" method="POST" action="{{ url_for('analyze') }}" enctype="multipart/form-data">
+                    <div class="upload-zone" id="uploadZone">
+                        <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        <h3>Drop your resume here</h3>
+                        <p>or <span class="link-button">click to browse</span></p>
+                        <p class="upload-hint">PDF files only (max 16MB)</p>
+                        <input 
+                            type="file" 
+                            id="fileInput" 
+                            name="file" 
+                            accept=".pdf" 
+                            required
+                            class="file-input"
+                            onchange="this.form.submit()"
+                        >
+                    </div>
+
+                    <div id="fileDisplay" class="file-display">
+                        <span class="file-icon">📄</span>
+                        <span id="fileName" class="file-name"></span>
+                        <span id="fileRemove" class="file-remove">×</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="jobRole" class="form-label">Target Job Role</label>
+                        <select id="jobRole" name="job_role" required class="form-select">
+                            <option value="">-- Select a job role --</option>
+                            {% for role in job_roles %}
+                                <option value="{{ role }}">{{ role }}</option>
+                            {% endfor %}
+                        </select>
+                        <p class="form-hint">Select the position you're applying for or interested in</p>
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="btn btn-primary btn-lg">
+                        <span class="btn-text">Analyze Resume</span>
+                        <span class="btn-spinner" style="display:none;">
+                            <span class="spinner"></span>
+                        </span>
+                    </button>
+                </form>
+
+                <div class="features-grid">
+                    <div class="feature-item">
+                        <div class="feature-icon">⚡</div>
+                        <h3>Instant Analysis</h3>
+                        <p>Get results in seconds</p>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">🎯</div>
+                        <h3>Skill Matching</h3>
+                        <p>See matched & missing skills</p>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">💡</div>
+                        <h3>Smart Suggestions</h3>
+                        <p>Actionable improvement tips</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>Smart Resume Analyzer • Powered by Python & AI</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

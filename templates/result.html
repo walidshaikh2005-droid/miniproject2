@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Results - Resume Analyzer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="page-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="logo">Resume<span class="logo-accent">Analyzer</span></h1>
+                <p class="tagline">Your analysis results</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-container results-container">
+            <!-- Top Section: Score & Role -->
+            <div class="results-hero">
+                <div class="role-info">
+                    <h2>Target Role</h2>
+                    <p class="role-name">{{ result.job_role }}</p>
+                    <p class="role-description">{{ result.role_description }}</p>
+                </div>
+
+                <!-- Score Card -->
+                <div class="score-card">
+                    <div class="score-container">
+                        <svg class="score-circle" viewBox="0 0 200 200">
+                            <!-- Background circle -->
+                            <circle cx="100" cy="100" r="90" class="score-bg"></circle>
+                            <!-- Progress circle -->
+                            <circle 
+                                cx="100" 
+                                cy="100" 
+                                r="90" 
+                                class="score-progress"
+                                style="stroke-dashoffset: calc(565.48px * (1 - {{ result.match_score }} / 100))"
+                                data-score="{{ result.match_score }}"
+                            ></circle>
+                        </svg>
+                        <div class="score-text">
+                            <span class="score-number" data-score="{{ result.match_score }}">{{ result.match_score }}%</span>
+                            <span class="score-label">Match Score</span>
+                        </div>
+                    </div>
+                    <div class="score-bar">
+                        <div class="bar-fill" style="width: {{ result.match_score }}%"></div>
+                    </div>
+                    <p class="score-message">
+                        {% if result.match_score >= 80 %}
+                            <span class="badge-success">✓ Excellent match!</span>
+                        {% elif result.match_score >= 60 %}
+                            <span class="badge-good">↗ Good foundation</span>
+                        {% elif result.match_score >= 40 %}
+                            <span class="badge-fair">→ Room to grow</span>
+                        {% else %}
+                            <span class="badge-low">↙ Needs development</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Skills Grid -->
+            <div class="skills-section">
+                <h3 class="section-title">Skills Analysis</h3>
+                <div class="skills-grid">
+                    <!-- Found Skills Column -->
+                    <div class="skills-column found-skills-column">
+                        <div class="column-header">
+                            <h4>✓ Skills Found</h4>
+                            <span class="skill-count">{{ result.found_skills | length }}/{{ result.required_skills | length }}</span>
+                        </div>
+                        <div class="skills-list">
+                            {% if result.found_skills %}
+                                {% for skill in result.found_skills %}
+                                    <div class="skill-badge skill-found">
+                                        <span class="skill-icon">✓</span>
+                                        <span class="skill-name">{{ skill }}</span>
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <p class="empty-message">No required skills found</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Missing Skills Column -->
+                    <div class="skills-column missing-skills-column">
+                        <div class="column-header">
+                            <h4>✗ Missing Skills</h4>
+                            <span class="skill-count">{{ result.missing_skills | length }}</span>
+                        </div>
+                        <div class="skills-list">
+                            {% if result.missing_skills %}
+                                {% for skill in result.missing_skills %}
+                                    <div class="skill-badge skill-missing">
+                                        <span class="skill-icon">✗</span>
+                                        <span class="skill-name">{{ skill }}</span>
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <p class="empty-message">🎉 All required skills matched!</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Additional Skills Found (not required for role) -->
+                {% set additional_skills = [] %}
+                {% for skill in result.all_found_skills %}
+                    {% if skill not in result.found_skills %}
+                        {% set _ = additional_skills.append(skill) %}
+                    {% endif %}
+                {% endfor %}
+                
+                {% if additional_skills %}
+                    <div class="additional-skills">
+                        <h4>💎 Bonus Skills (helpful but not required)</h4>
+                        <div class="bonus-skills-list">
+                            {% for skill in additional_skills %}
+                                <span class="skill-tag">{{ skill }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Suggestions Section -->
+            {% if result.suggestions %}
+                <div class="suggestions-section">
+                    <h3 class="section-title">📋 Improvement Suggestions</h3>
+                    <div class="suggestions-list">
+                        {% for suggestion in result.suggestions %}
+                            <div class="suggestion-card">
+                                <div class="suggestion-icon">→</div>
+                                <p>{{ suggestion }}</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <a href="{{ url_for('new_analysis') }}" class="btn btn-secondary btn-lg">
+                    ↻ Analyze Another Resume
+                </a>
+                <button onclick="window.print()" class="btn btn-outline btn-lg">
+                    🖨️ Print Results
+                </button>
+            </div>
+
+            <!-- Summary Card -->
+            <div class="summary-card">
+                <h4>Summary</h4>
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <span class="summary-label">Position</span>
+                        <span class="summary-value">{{ result.job_role }}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Match Rate</span>
+                        <span class="summary-value">{{ result.match_score }}%</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Required Skills</span>
+                        <span class="summary-value">{{ result.required_skills | length }}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Total Skills Found</span>
+                        <span class="summary-value">{{ result.all_found_skills | length }}</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Smart Resume Analyzer • Powered by Python & AI</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script>
+        // Animate score on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const scoreCircle = document.querySelector('.score-progress');
+            const scoreNumber = document.querySelector('.score-number');
+            const targetScore = parseInt(scoreCircle.dataset.score);
+            
+            if (scoreCircle && scoreNumber) {
+                // Trigger animation by setting initial state
+                scoreCircle.style.animation = 'none';
+                scoreNumber.style.animation = 'none';
+                
+                setTimeout(() => {
+                    scoreCircle.style.animation = 'scoreAnim 1.5s ease-out forwards';
+                    scoreNumber.style.animation = 'numberAnim 1.5s ease-out forwards';
+                }, 100);
+            }
+        });
+    </script>
+</body>
+</html>
